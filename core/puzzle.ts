@@ -23,6 +23,7 @@ export interface Puzzle {
   readonly player: Position;
   readonly crates: readonly Position[];
   readonly moves: number;
+  readonly pushes: number;
 }
 
 const STEP: Record<Direction, Position> = {
@@ -56,6 +57,12 @@ function nextPosition(p: Position, direction: Direction): Position {
   return { x: p.x + STEP[direction].x, y: p.y + STEP[direction].y };
 }
 
+export function isCrateAtPosition(puzzle: Puzzle, position: Position): boolean {
+  return puzzle.crates.some((crate) =>
+    crate.x === position.x && crate.y === position.y
+  );
+}
+
 /**
  * Reads a level drawn in the common Sokoban text format:
  * `#` wall, `@` player, `$` crate, `.` goal, `*` crate on a goal,
@@ -80,7 +87,7 @@ export function parsePuzzle(name: string, rows: readonly string[]): Puzzle {
   }
   const width = Math.max(...rows.map((row) => row.length));
   const layout = { name, width, height: rows.length, walls, goals };
-  return { layout, player, crates, moves: 0 };
+  return { layout, player, crates, moves: 0, pushes: 0 };
 }
 
 /**
@@ -100,6 +107,7 @@ export function move(puzzle: Puzzle, direction: Direction): Puzzle {
     player: target,
     crates: puzzle.crates.map((c) => samePosition(c, target) ? beyond : c),
     moves: puzzle.moves + 1,
+    pushes: puzzle.pushes + 1,
   };
 }
 
